@@ -1,0 +1,35 @@
+{
+  "name": "double_v_partners_test_flutter",
+  "short_name": "double_v_partners_test_flutter",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0175C2",
+  "theme_color": "#0175C2",
+  "description": "- Crea un proyecto Mobile en Flutter que tenga un formulario para crear un usuario con Nombre, Apellido, fecha de nacimiento y agregar una dirección con asignaciones de País, departamento y municipio, física a tu cuenta(puedes tener muchas direcciones por usuario). - El flujo deberá tener 3 pantallas, al menos. Te recomendamos seguir buenas prácticas como control de errores, estados y todo lo que haga que tu código sea elegante. Debemos poder pintar los datos del usuario en cualquier momento de la aplicación.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/Icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/Icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
