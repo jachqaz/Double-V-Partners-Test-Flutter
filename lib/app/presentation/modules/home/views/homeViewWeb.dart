@@ -32,7 +32,7 @@ class _HomeViewWebState extends State<HomeViewWeb> {
                   ),
                 ],
               ),
-              child: BuildUserList(gridCount: 3),
+              child: BuildUserListWidget(gridCount: 3),
             ),
           ),
         ],

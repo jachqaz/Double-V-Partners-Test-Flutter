@@ -38,7 +38,7 @@ class _HomeViewDeskState extends State<HomeViewDesk> {
                   ),
                 ],
               ),
-              child: BuildUserList(gridCount: 2),
+              child: BuildUserListWidget(gridCount: 2),
             ),
           ),
         ],

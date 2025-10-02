@@ -1,20 +1,24 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../../config/router/routes.dart';
 import '../../../../../domain/models/user/user.dart';
 import '../../../../global/platformUtils.dart';
 import '../../controller/homeController.dart';
 
-class BuildUserList extends StatefulWidget {
+class BuildUserListWidget extends StatefulWidget {
   final int gridCount;
 
-  const BuildUserList({super.key, required this.gridCount});
+  const BuildUserListWidget({super.key, required this.gridCount});
 
   @override
-  State<BuildUserList> createState() => _BuildUserListState();
+  State<BuildUserListWidget> createState() => _BuildUserListWidgetState();
 }
 
-class _BuildUserListState extends State<BuildUserList> {
+class _BuildUserListWidgetState extends State<BuildUserListWidget> {
   @override
   Widget build(BuildContext context) {
     final HomeController homeController = context.watch();
@@ -24,7 +28,7 @@ class _BuildUserListState extends State<BuildUserList> {
         crossAxisCount: widget.gridCount,
         crossAxisSpacing: 16,
         mainAxisSpacing: 16,
-        childAspectRatio: PlatformUtils.isMobile ? 1.2 : 1.4,
+        childAspectRatio: 2,
       ),
       itemCount: homeController.users.length,
       itemBuilder: (context, index) {
@@ -50,7 +54,9 @@ class _BuildUserListState extends State<BuildUserList> {
           color: Colors.transparent,
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
-            onTap: () => (),
+            onTap: () {
+              goToDetails(user);
+            },
             child: Padding(
               padding: EdgeInsets.all(PlatformUtils.isMobile ? 12 : 16),
               child: Column(
@@ -109,29 +115,34 @@ class _BuildUserListState extends State<BuildUserList> {
                   SizedBox(height: 8),
 
                   // Fecha de nacimiento
-                  Text(
-                    'Nacimiento:',
-                    style: TextStyle(
-                      fontSize: PlatformUtils.isMobile ? 11 : 12,
-                      color: Colors.grey[600],
-                      fontWeight: FontWeight.w500,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        'Nacimiento: ', // Agregamos un espacio para separar
+                        style: TextStyle(
+                          fontSize: PlatformUtils.isMobile ? 12 : 14,
+                          color: Colors.grey[600],
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        _formatDate(user.birthDate ?? DateTime(1990, 5, 15)),
+                        style: TextStyle(
+                          fontSize: PlatformUtils.isMobile ? 12 : 14,
+                          color: Colors.grey[800],
+                        ),
+                      ),
+                      // Añadir un Spacer para empujar el botón hacia abajo si es necesario
+                      // Dependiendo de tu diseño, quizás quieras un Spacer aquí o no.
+                    ],
                   ),
-                  Text(
-                    _formatDate(user.birthDate ?? DateTime(1990, 5, 15)),
-                    style: TextStyle(
-                      fontSize: PlatformUtils.isMobile ? 12 : 14,
-                      color: Colors.grey[800],
-                    ),
-                  ),
-
-                  Spacer(),
-
                   // Botón de acción
                   Container(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () => (),
+                      onPressed: () {
+                        goToDetails(user);
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blue[600],
                         shape: RoundedRectangleBorder(
@@ -160,5 +171,10 @@ class _BuildUserListState extends State<BuildUserList> {
 
   String _formatDate(DateTime date) {
     return '${date.day}/${date.month}/${date.year}';
+  }
+
+  void goToDetails(User user) {
+    GoRouter.of(context)
+        .pushNamed(Routes.detail, pathParameters: {"idUser": user.id ?? ''});
   }
 }

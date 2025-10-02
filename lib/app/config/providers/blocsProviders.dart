@@ -1,7 +1,14 @@
+import 'package:double_v_partners/app/presentation/modules/detail/controller/detailController.dart';
+import 'package:double_v_partners/app/presentation/modules/home/controller/homeController.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
 
+import '../../presentation/modules/detail/cubit/detailCubit.dart';
+import '../../presentation/modules/detail/state/detailState.dart';
 import '../../presentation/modules/home/cubit/homeCubit.dart';
+import '../../presentation/modules/home/state/homeState.dart';
 import '../../presentation/myApp.dart';
 import '../router/routerSimpleCubit.dart';
 
@@ -10,14 +17,35 @@ class BlocsProviders extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(providers: [
+    List<SingleChildWidget> providers = [];
+    providers.addAll(buildBlocProvider);
+    providers.addAll(buildChangeNotifierProvider);
+    return MultiBlocProvider(providers: providers, child: const MyApp());
+  }
+
+  List<SingleChildWidget> get buildBlocProvider {
+    return [
       BlocProvider(
         create: (context) =>
             RouterSimpleCubit(context.watch<RouterSimpleCubit>().state),
       ),
       BlocProvider(
-        create: (context) => HomeCubit(),
+        create: (context) => HomeCubit(HomeState()),
       ),
-    ], child: const MyApp());
+      BlocProvider(
+        create: (context) => DetailCubit(DetailState()),
+      ),
+    ];
+  }
+
+  List<SingleChildWidget> get buildChangeNotifierProvider {
+    return [
+      ChangeNotifierProvider(
+        create: (context) => HomeController(HomeState()),
+      ),
+      ChangeNotifierProvider(
+        create: (context) => DetailController(DetailState()),
+      ),
+    ];
   }
 }
