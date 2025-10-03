@@ -1,7 +1,10 @@
-import 'package:double_v_partners/app/presentation/modules/home/views/widgets/buildUsersList.dart';
+// lib/app/presentation/modules/home/views/homeViewWeb.dart
+import 'package:double_v_partners/app/presentation/modules/home/views/widgets/homeHeaderWidget.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../../global/platformUtils.dart';
+import '../controller/homeController.dart';
+import 'widgets/buildUsersList.dart';
 
 class HomeViewWeb extends StatefulWidget {
   const HomeViewWeb({super.key});
@@ -11,19 +14,53 @@ class HomeViewWeb extends StatefulWidget {
 }
 
 class _HomeViewWebState extends State<HomeViewWeb> {
+  final _searchController = TextEditingController();
+  String _selectedFilter = 'all';
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    _applyFilters();
+  }
+
+  void _onFilterChanged(String filter) {
+    setState(() {
+      _selectedFilter = filter;
+    });
+    _applyFilters();
+  }
+
+  void _applyFilters() {
+    final controller = context.read<HomeController>();
+    controller.applyFilters(
+      searchQuery: _searchController.text,
+      addressFilter: _selectedFilter,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 120, vertical: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 120, vertical: 20),
       child: Column(
         children: [
-          _buildWebHeader(),
-          SizedBox(height: 20),
+          HomeHeaderWidget(
+            onSearchChanged: _onSearchChanged,
+            searchController: _searchController,
+          ),
+          const SizedBox(height: 20),
+          // Filtros para web (en línea horizontal)
+          _buildWebFilters(),
+          const SizedBox(height: 20),
           Expanded(
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
                 boxShadow: const [
                   BoxShadow(
                     color: Colors.black12,
@@ -40,72 +77,65 @@ class _HomeViewWebState extends State<HomeViewWeb> {
     );
   }
 
-  Widget _buildWebHeader() {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            'Gestión de Usuarios',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: Colors.blue[800],
-            ),
-          ),
-        ),
-        _buildSearchField(),
-        SizedBox(width: 16),
-        _buildFilterButton(),
-      ],
-    );
-  }
+  Widget _buildWebFilters() {
+    // Definir filtros con tipos explícitos
+    final filters = <Map<String, dynamic>>[
+      {'value': 'all', 'label': 'Todos', 'icon': Icons.people},
+      {
+        'value': 'with_addresses',
+        'label': 'Con Direcciones',
+        'icon': Icons.location_on
+      },
+      {
+        'value': 'without_addresses',
+        'label': 'Sin Direcciones',
+        'icon': Icons.location_off
+      },
+    ];
 
-  Widget _buildSearchField() {
     return Container(
-      width: PlatformUtils.isWeb ? 300 : 250,
-      child: TextField(
-        decoration: InputDecoration(
-          hintText: 'Buscar usuarios...',
-          prefixIcon: Icon(Icons.search),
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide.none,
-          ),
-          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFilterButton() {
-    return Container(
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.blue[600],
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: () {},
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Icon(Icons.filter_list, color: Colors.white, size: 20),
-                SizedBox(width: 8),
-                Text(
-                  'Filtrar',
-                  style: TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w500),
-                ),
-              ],
-            ),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
-        ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: filters.map((filter) {
+          final isSelected = _selectedFilter == filter['value'];
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: FilterChip(
+              selected: isSelected,
+              onSelected: (selected) =>
+                  _onFilterChanged(filter['value'] as String),
+              label: Text(filter['label'] as String),
+              // Cast explícito a String
+              avatar: Icon(filter['icon'] as IconData, size: 16),
+              // Cast explícito a IconData
+              selectedColor: Colors.blue[100],
+              checkmarkColor: Colors.blue[600],
+              labelStyle: TextStyle(
+                color: isSelected ? Colors.blue[800] : Colors.grey[700],
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+              ),
+            ),
+          );
+        }).toList(),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 }

@@ -11,6 +11,9 @@ abstract class HomeState with _$HomeState {
     @Default([]) List<User> users,
     @Default(null) String? error,
     @Default('') String searchQuery,
+    @Default('all') String currentFilter,
+    @Default(0) int totalUsersCount,
+    @Default(0) int filteredUsersCount,
   }) = _HomeState;
 
   factory HomeState.initial() => const HomeState();

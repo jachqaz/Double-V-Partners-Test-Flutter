@@ -1,9 +1,11 @@
-import 'package:double_v_partners/app/domain/models/user/user.dart';
-import 'package:double_v_partners/app/presentation/modules/home/views/widgets/buildUsersList.dart';
+// lib/app/presentation/modules/home/views/homeViewDesk.dart
+import 'package:double_v_partners/app/presentation/modules/home/views/widgets/homeFiltersWidget.dart';
+import 'package:double_v_partners/app/presentation/modules/home/views/widgets/homeHeaderWidget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
 import '../controller/homeController.dart';
+import 'widgets/buildUsersList.dart';
 
 class HomeViewDesk extends StatefulWidget {
   const HomeViewDesk({super.key});
@@ -13,112 +15,76 @@ class HomeViewDesk extends StatefulWidget {
 }
 
 class _HomeViewDeskState extends State<HomeViewDesk> {
-  late HomeController homeController;
+  final _searchController = TextEditingController();
+  String _selectedFilter = 'all';
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    _applyFilters();
+  }
+
+  void _onFilterChanged(String filter) {
+    setState(() {
+      _selectedFilter = filter;
+    });
+    _applyFilters();
+  }
+
+  void _applyFilters() {
+    final controller = context.read<HomeController>();
+    controller.applyFilters(
+      searchQuery: _searchController.text,
+      addressFilter: _selectedFilter,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    homeController = context.watch();
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
       child: Row(
-        children: [
-          // Panel lateral para desktop
-          _buildDesktopSidePanel(),
-          SizedBox(width: 20),
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Colors.black12,
-                    blurRadius: 6,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: BuildUserListWidget(gridCount: 2),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDesktopSidePanel() {
-    return Container(
-      width: 280,
-      padding: EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 6,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Filtros',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.blue[700],
+          // Panel lateral de filtros
+          SizedBox(
+            width: 300,
+            child: HomeFiltersWidget(
+              selectedFilter: _selectedFilter,
+              onFilterChanged: _onFilterChanged,
             ),
           ),
-          SizedBox(height: 20),
-          _buildFilterOption('Todos los usuarios', true),
-          _buildFilterOption('Con direcciones', false),
-          _buildFilterOption('Sin direcciones', false),
-          SizedBox(height: 30),
-          Text(
-            'Estadísticas',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey[700],
-            ),
-          ),
-          SizedBox(height: 10),
-          Text('Total: ${homeController.users.length} usuarios'),
-          Text('Promedio de direcciones: ${_getAverageAddresses()}'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFilterOption(String text, bool isSelected) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Container(
-            width: 20,
-            height: 20,
-            decoration: BoxDecoration(
-              color: isSelected ? Colors.blue[700] : Colors.transparent,
-              border: Border.all(
-                color: isSelected ? Colors.blue[700]! : Colors.grey[400]!,
-                width: 2,
-              ),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: isSelected
-                ? Icon(Icons.check, size: 14, color: Colors.white)
-                : null,
-          ),
-          SizedBox(width: 12),
-          Text(
-            text,
-            style: TextStyle(
-              color: isSelected ? Colors.blue[700] : Colors.grey[700],
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+          const SizedBox(width: 20),
+          // Contenido principal
+          Expanded(
+            child: Column(
+              children: [
+                HomeHeaderWidget(
+                  onSearchChanged: _onSearchChanged,
+                  searchController: _searchController,
+                ),
+                const SizedBox(height: 20),
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black12,
+                          blurRadius: 8,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: BuildUserListWidget(gridCount: 2),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -126,10 +92,9 @@ class _HomeViewDeskState extends State<HomeViewDesk> {
     );
   }
 
-  double _getAverageAddresses() {
-    if (homeController.users.isEmpty) return 0;
-    final total =
-        homeController.users.fold(0, (sum, user) => sum + user.addressCount);
-    return total / homeController.users.length;
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 }
