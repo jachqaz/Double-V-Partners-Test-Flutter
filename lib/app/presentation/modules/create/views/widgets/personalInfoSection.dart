@@ -1,8 +1,6 @@
 import 'package:double_v_partners/app/domain/models/address/address.dart';
 import 'package:flutter/material.dart';
 
-import 'addressFormDialog.dart';
-
 class PersonalInfoSection extends StatelessWidget {
   final TextEditingController nameController;
   final TextEditingController lastnameController;
@@ -215,21 +213,22 @@ class AddressesSection extends StatelessWidget {
   }
 
   Widget _buildAddressesList() {
-    return Column(
-      children: addresses.asMap().entries.map((entry) {
-        final index = entry.key;
-        final address = entry.value;
-        return Padding(
-          padding: EdgeInsets.only(bottom: 12),
-          child: CreateAddressCard(
-            address: address,
-            index: index,
-            onEdit: () => onEditAddress(address, index),
-            onDelete: () => onDeleteAddress(index),
-          ),
-        );
-      }).toList(),
-    );
+    return Center();
+    // return Column(
+    //   children: addresses.asMap().entries.map((entry) {
+    //     final index = entry.key;
+    //     final address = entry.value;
+    //     return Padding(
+    //       padding: EdgeInsets.only(bottom: 12),
+    //       child: CreateAddressCard(
+    //         address: address,
+    //         index: index,
+    //         onEdit: () => onEditAddress(address, index),
+    //         onDelete: () => onDeleteAddress(index),
+    //       ),
+    //     );
+    //   }).toList(),
+    // );
   }
 
   Widget _buildAddAddressButton() {

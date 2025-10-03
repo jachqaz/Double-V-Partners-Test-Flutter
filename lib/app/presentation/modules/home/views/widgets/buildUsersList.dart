@@ -1,5 +1,4 @@
-import 'dart:math';
-
+// lib/app/presentation/modules/home/views/widgets/buildUsersList.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -70,7 +69,7 @@ class _BuildUserListWidgetState extends State<BuildUserListWidget> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              user.name ?? '',
+                              '${user.name} ${user.lastname}',
                               style: TextStyle(
                                 fontSize: PlatformUtils.isMobile ? 16 : 18,
                                 fontWeight: FontWeight.bold,
@@ -118,7 +117,7 @@ class _BuildUserListWidgetState extends State<BuildUserListWidget> {
                   Row(
                     children: [
                       Text(
-                        'Nacimiento: ', // Agregamos un espacio para separar
+                        'Nacimiento: ',
                         style: TextStyle(
                           fontSize: PlatformUtils.isMobile ? 12 : 14,
                           color: Colors.grey[600],
@@ -132,8 +131,6 @@ class _BuildUserListWidgetState extends State<BuildUserListWidget> {
                           color: Colors.grey[800],
                         ),
                       ),
-                      // Añadir un Spacer para empujar el botón hacia abajo si es necesario
-                      // Dependiendo de tu diseño, quizás quieras un Spacer aquí o no.
                     ],
                   ),
                   // Botón de acción
@@ -174,6 +171,7 @@ class _BuildUserListWidgetState extends State<BuildUserListWidget> {
   }
 
   void goToDetails(User user) {
+    // ✅ ENVIAR EL ID DEL USUARIO A DETAIL
     GoRouter.of(context)
         .pushNamed(Routes.detail, pathParameters: {"idUser": user.id ?? ''});
   }

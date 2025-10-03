@@ -1,126 +1,318 @@
-import 'package:double_v_partners/app/presentation/modules/detail/views/widgets/UserProfileCardWidget.dart';
+// lib/app/presentation/modules/detail/views/detailViewMobile.dart
+import 'package:double_v_partners/app/presentation/modules/detail/views/widgets/AddressesTab.dart';
+import 'package:double_v_partners/app/presentation/modules/detail/views/widgets/detailTabsWidget.dart';
+import 'package:double_v_partners/app/presentation/modules/detail/views/widgets/userInfoTab.dart';
+import 'package:double_v_partners/app/presentation/modules/detail/views/widgets/userProfileHeader.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import '../../../../config/router/routes.dart';
+import '../../../../domain/models/address/address.dart';
 import '../../../../domain/models/user/user.dart';
+import '../../../global/widgets/dialogs/addressFormDialog.dart';
+import '../../../global/widgets/dialogs/userFormDialog.dart';
 import '../controller/detailController.dart';
 
 class DetailViewMobile extends StatefulWidget {
-  const DetailViewMobile({super.key});
+  final String userId;
+
+  const DetailViewMobile({super.key, required this.userId});
 
   @override
   State<DetailViewMobile> createState() => _DetailViewMobileState();
 }
 
 class _DetailViewMobileState extends State<DetailViewMobile> {
-  late DetailController detailController;
-
   @override
   Widget build(BuildContext context) {
-    detailController = context.watch<DetailController>();
-    final user = detailController.user;
+    final controller = context.watch<DetailController>();
+    final user = controller.state.user;
 
-    if (user == null) return Center(child: CircularProgressIndicator());
+    if (controller.state.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        body: NestedScrollView(
-          headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            SliverAppBar(
-              leading: IconButton(
-                icon: Icon(Icons.arrow_back, color: Colors.white),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-              expandedHeight: 200,
-              flexibleSpace: FlexibleSpaceBar(
-                background: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.blue[600]!, Colors.blue[800]!],
-                    ),
-                  ),
-                  child: Center(
-                      child:
-                          UserProfileCardWidget(user: user, isCompact: true)),
-                ),
-              ),
-            ),
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: _SliverAppBarDelegate(
-                TabBar(
-                  labelColor: Colors.blue[700],
-                  unselectedLabelColor: Colors.grey[600],
-                  indicatorColor: Colors.blue[700],
-                  tabs: [
-                    Tab(text: 'Información'),
-                    Tab(text: 'Direcciones (${user.addressCount})'),
-                  ],
-                ),
-              ),
-            ),
-          ],
-          body: TabBarView(
+    if (user == null) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => GoRouter.of(context).goNamed(Routes.home),
+          ),
+          title: const Text('Usuario no encontrado'),
+        ),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildUserInfoTab(user),
-              _buildAddressesTab(user),
+              Icon(Icons.error, size: 64, color: Colors.red[400]),
+              const SizedBox(height: 16),
+              const Text(
+                'Usuario no encontrado',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+              ),
             ],
           ),
         ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {},
-          backgroundColor: Colors.blue[600],
-          child: Icon(Icons.add, color: Colors.white),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('${user.name} ${user.lastname}'),
+        actions: [
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              switch (value) {
+                case 'edit':
+                  _showEditUserDialog(context, controller, user);
+                  break;
+                case 'delete':
+                  _showDeleteUserDialog(context, controller);
+                  break;
+                case 'contact':
+                  _contactUser(user);
+                  break;
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'edit',
+                child: Row(
+                  children: [
+                    Icon(Icons.edit, color: Colors.orange),
+                    SizedBox(width: 8),
+                    Text('Editar Usuario'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'contact',
+                child: Row(
+                  children: [
+                    Icon(Icons.email, color: Colors.green),
+                    SizedBox(width: 8),
+                    Text('Contactar'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'delete',
+                child: Row(
+                  children: [
+                    Icon(Icons.delete, color: Colors.red),
+                    SizedBox(width: 8),
+                    Text('Eliminar Usuario'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: DefaultTabController(
+        length: 2,
+        child: Column(
+          children: [
+            // Header del perfil
+            UserProfileHeader(user: user),
+
+            // Tabs
+            DetailTabsWidget(
+              currentIndex: controller.state.currentTabIndex,
+              onTabChanged: controller.setCurrentTab,
+              addressCount: user.addressCount,
+            ),
+
+            // Contenido de las tabs - CORREGIDO: Usar Expanded para evitar overflow
+            Expanded(
+              child: TabBarView(
+                children: [
+                  // Pestaña Información
+                  SingleChildScrollView(
+                    child: UserInfoTab(user: user, isCompact: true),
+                  ),
+
+                  // Pestaña Direcciones
+                  AddressesTab(
+                    user: user,
+                    onAddAddress: () =>
+                        _showAddAddressDialog(context, controller),
+                    onEditAddress: (address, index) => _showEditAddressDialog(
+                        context, controller, address, index),
+                    onDeleteAddress: (index) =>
+                        _showDeleteAddressDialog(context, controller, index),
+                    showAddButton: false,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
+      ),
+      // ✅ CORREGIDO: Botón flotante solo en pestaña de direcciones
+      floatingActionButton: _buildFloatingActionButton(controller),
+    );
+  }
+
+  // ✅ NUEVO: Mostrar botón flotante solo en pestaña de direcciones
+  Widget? _buildFloatingActionButton(DetailController controller) {
+    if (controller.state.currentTabIndex != 1) {
+      return null; // No mostrar en pestaña de información
+    }
+
+    return FloatingActionButton(
+      onPressed: () => _showAddAddressDialog(context, controller),
+      backgroundColor: Colors.blue[600],
+      child: const Icon(Icons.add, color: Colors.white),
+    );
+  }
+
+  void _showEditUserDialog(
+      BuildContext context, DetailController controller, User user) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => UserFormDialog(
+        user: user,
+        onSave: (updatedUser) async {
+          final success = await controller.updateUser(updatedUser);
+          if (success) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                    'Usuario ${updatedUser.name} actualizado exitosamente'),
+                backgroundColor: Colors.green[600],
+              ),
+            );
+          }
+          Navigator.of(context).pop();
+        },
       ),
     );
   }
 
-  Widget _buildUserInfoTab(User user) {
-    return ListView(
-      padding: EdgeInsets.all(16),
-      children: [
-        UserProfileCardWidget(user: user),
-        SizedBox(height: 16),
-        DetailActionButtons(
-          onEditUser: () {},
-          onContactUser: () {},
-          onDeleteUser: () {},
-          isCompact: true,
-        ),
-      ],
+  void _showDeleteUserDialog(
+      BuildContext context, DetailController controller) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Eliminar Usuario'),
+        content: const Text(
+            '¿Estás seguro de que quieres eliminar este usuario? Esta acción no se puede deshacer.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final success = await controller.deleteUser();
+              Navigator.of(context).pop();
+              if (success) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Usuario eliminado exitosamente'),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+                GoRouter.of(context).goNamed(Routes.home);
+              }
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildAddressesTab(User user) {
-    return AddressListCard(
-      user: user,
-      onAddAddress: () {},
-      onEditAddress: (_) {},
-      onDeleteAddress: (_) {},
-      showAddButton: false,
+  void _contactUser(User user) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Contactando a ${user.name} ${user.lastname}...'),
+        backgroundColor: Colors.blue[600],
+      ),
     );
   }
-}
 
-class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
-  final TabBar tabBar;
-
-  _SliverAppBarDelegate(this.tabBar);
-
-  @override
-  double get minExtent => tabBar.preferredSize.height;
-
-  @override
-  double get maxExtent => tabBar.preferredSize.height;
-
-  @override
-  Widget build(
-      BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(color: Colors.white, child: tabBar);
+  void _showAddAddressDialog(
+      BuildContext context, DetailController controller) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AddressFormDialog(
+        onSave: (address) async {
+          final success = await controller.addAddress(address);
+          if (success) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text('Dirección agregada exitosamente'),
+                backgroundColor: Colors.green[600],
+              ),
+            );
+          }
+          Navigator.of(context).pop();
+        },
+      ),
+    );
   }
 
-  @override
-  bool shouldRebuild(_SliverAppBarDelegate oldDelegate) => false;
+  void _showEditAddressDialog(BuildContext context, DetailController controller,
+      Address address, int index) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AddressFormDialog(
+        initialAddress: address,
+        onSave: (updatedAddress) async {
+          final success = await controller.updateAddress(index, updatedAddress);
+          if (success) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text('Dirección actualizada exitosamente'),
+                backgroundColor: Colors.green[600],
+              ),
+            );
+          }
+          Navigator.of(context).pop();
+        },
+      ),
+    );
+  }
+
+  void _showDeleteAddressDialog(
+      BuildContext context, DetailController controller, int index) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Eliminar Dirección'),
+        content:
+            const Text('¿Estás seguro de que quieres eliminar esta dirección?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final success = await controller.deleteAddress(index);
+              Navigator.of(context).pop();
+              if (success) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Dirección eliminada exitosamente'),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              }
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+  }
 }

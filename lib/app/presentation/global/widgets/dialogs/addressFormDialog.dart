@@ -1,16 +1,15 @@
+// lib/app/presentation/modules/detail/views/widgets/address_form_dialog.dart
 import 'package:double_v_partners/app/domain/models/address/address.dart';
 import 'package:flutter/material.dart';
 
 class AddressFormDialog extends StatefulWidget {
   final Address? initialAddress;
   final Function(Address) onSave;
-  final int? index;
 
   const AddressFormDialog({
     super.key,
     this.initialAddress,
     required this.onSave,
-    this.index,
   });
 
   @override
@@ -59,7 +58,7 @@ class _AddressFormDialogState extends State<AddressFormDialog> {
                 validator: (value) =>
                     value?.isEmpty ?? true ? 'Ingresa el país' : null,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               _buildTextField(
                 controller: _stateController,
                 label: 'Estado/Provincia',
@@ -67,7 +66,7 @@ class _AddressFormDialogState extends State<AddressFormDialog> {
                 validator: (value) =>
                     value?.isEmpty ?? true ? 'Ingresa el estado' : null,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               _buildTextField(
                 controller: _cityController,
                 label: 'Ciudad',
@@ -82,14 +81,12 @@ class _AddressFormDialogState extends State<AddressFormDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text('Cancelar', style: TextStyle(color: Colors.grey[600])),
+          child: const Text('Cancelar', style: TextStyle(color: Colors.grey)),
         ),
         ElevatedButton(
           onPressed: _saveAddress,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.blue[600],
-          ),
-          child: Text('Guardar'),
+          style: ElevatedButton.styleFrom(backgroundColor: Colors.blue[600]),
+          child: const Text('Guardar'),
         ),
       ],
     );
@@ -106,14 +103,7 @@ class _AddressFormDialogState extends State<AddressFormDialog> {
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon, color: Colors.blue[600]),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey[400]!),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.blue[600]!, width: 2),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         filled: true,
         fillColor: Colors.grey[50],
       ),
@@ -131,7 +121,6 @@ class _AddressFormDialogState extends State<AddressFormDialog> {
         city: _cityController.text,
       );
       widget.onSave(address);
-      Navigator.of(context).pop();
     }
   }
 
@@ -141,85 +130,5 @@ class _AddressFormDialogState extends State<AddressFormDialog> {
     _stateController.dispose();
     _cityController.dispose();
     super.dispose();
-  }
-}
-
-class CreateAddressCard extends StatelessWidget {
-  final Address address;
-  final int index;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  const CreateAddressCard({
-    super.key,
-    required this.address,
-    required this.index,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Colors.green[50]!, Colors.white],
-          ),
-        ),
-        child: ListTile(
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: Colors.green[100],
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: Text(
-                '${index + 1}',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.green[700],
-                ),
-              ),
-            ),
-          ),
-          title: Text(
-            address.city ?? 'Ciudad no especificada',
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: Colors.green[800],
-            ),
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('${address.state}'),
-              Text('${address.country}'),
-            ],
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: Icon(Icons.edit, color: Colors.blue[600], size: 20),
-                onPressed: onEdit,
-              ),
-              IconButton(
-                icon: Icon(Icons.delete, color: Colors.red[400], size: 20),
-                onPressed: onDelete,
-              ),
-            ],
-          ),
-          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        ),
-      ),
-    );
   }
 }

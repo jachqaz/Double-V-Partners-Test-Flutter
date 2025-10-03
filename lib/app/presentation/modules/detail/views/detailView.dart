@@ -1,10 +1,11 @@
+// lib/app/presentation/modules/detail/views/detailView.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 
 import '../../../global/platformUtils.dart';
-import '../../cubits.dart';
 import '../controller/detailController.dart';
+import '../cubit/detailCubit.dart';
 import '../state/detailState.dart';
 import 'detailViewDesk.dart';
 import 'detailViewMobile.dart';
@@ -22,30 +23,31 @@ class DetailView extends StatefulWidget {
 class _DetailViewState extends State<DetailView> {
   @override
   Widget build(BuildContext context) {
+    // ✅ CORREGIDO: Pasar el userId al controller
     return ChangeNotifierProvider(
       create: (context) => DetailController(
         DetailState(),
+        userId: widget.idUser, // ✅ Pasar el ID recibido
       )..init(),
       child: Scaffold(
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 1,
-          actions: [],
-        ),
-        body: BlocBuilder<HomeCubit, Object>(
+        backgroundColor: Colors.grey[50],
+        body: BlocBuilder<DetailCubit, Object>(
           builder: (context, state) => SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) => RefreshIndicator(
-                onRefresh: context.read<DetailController>().init,
+                onRefresh: () => context.read<DetailController>().refreshUser(),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   child: SizedBox(
                     height: constraints.maxHeight,
                     child: Stack(
                       children: [
-                        if (PlatformUtils.isWeb) DetailViewWeb(),
-                        if (PlatformUtils.isMobile) DetailViewMobile(),
-                        if (PlatformUtils.isDesktop) DetailViewDesk()
+                        if (PlatformUtils.isWeb)
+                          DetailViewWeb(userId: widget.idUser),
+                        if (PlatformUtils.isMobile)
+                          DetailViewMobile(userId: widget.idUser),
+                        if (PlatformUtils.isDesktop)
+                          DetailViewDesk(userId: widget.idUser),
                       ],
                     ),
                   ),

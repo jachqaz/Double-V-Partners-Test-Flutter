@@ -1,8 +1,19 @@
+// lib/app/presentation/modules/detail/state/detailState.dart
+import 'package:double_v_partners/app/domain/models/user/user.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'detailState.freezed.dart';
 
 @freezed
-class DetailState with _$DetailState {
-  factory DetailState() = _DetailState;
+abstract class DetailState with _$DetailState {
+  const factory DetailState({
+    @Default(false) bool isLoading,
+    @Default(null) User? user,
+    @Default(null) String? error,
+    @Default(0) int currentTabIndex,
+    @Default(false) bool isEditing,
+    @Default('') String userId, // ✅ AGREGADO: Para recibir el ID
+  }) = _DetailState;
+
+  factory DetailState.initial() => const DetailState();
 }

@@ -1,7 +1,7 @@
 import 'package:double_v_partners/app/domain/models/address/address.dart';
 import 'package:flutter/material.dart';
 
-import '../widgets/addressFormDialog.dart';
+import '../../../../global/widgets/dialogs/addressFormDialog.dart';
 
 class CreateUserActions {
   // Seleccionar fecha de nacimiento

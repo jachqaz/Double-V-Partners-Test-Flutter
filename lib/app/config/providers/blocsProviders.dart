@@ -50,7 +50,7 @@ class BlocsProviders extends StatelessWidget {
         create: (context) => HomeController(HomeState()),
       ),
       ChangeNotifierProvider(
-        create: (context) => DetailController(DetailState()),
+        create: (context) => DetailController(DetailState(), userId: ''),
       ),
       ChangeNotifierProvider(
         create: (context) => CreateController(CreateState()),
