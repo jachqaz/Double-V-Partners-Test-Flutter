@@ -3,4 +3,5 @@ class Routes {
 
   static const home = 'home';
   static const detail = 'detail';
+  static const create = 'create';
 }

@@ -1,3 +1,6 @@
+import 'package:double_v_partners/app/presentation/modules/create/controller/createController.dart';
+import 'package:double_v_partners/app/presentation/modules/create/cubit/createCubit.dart';
+import 'package:double_v_partners/app/presentation/modules/create/state/createState.dart';
 import 'package:double_v_partners/app/presentation/modules/detail/controller/detailController.dart';
 import 'package:double_v_partners/app/presentation/modules/home/controller/homeController.dart';
 import 'package:flutter/widgets.dart';
@@ -35,6 +38,9 @@ class BlocsProviders extends StatelessWidget {
       BlocProvider(
         create: (context) => DetailCubit(DetailState()),
       ),
+      BlocProvider(
+        create: (context) => CreateCubit(CreateState()),
+      ),
     ];
   }
 
@@ -45,6 +51,9 @@ class BlocsProviders extends StatelessWidget {
       ),
       ChangeNotifierProvider(
         create: (context) => DetailController(DetailState()),
+      ),
+      ChangeNotifierProvider(
+        create: (context) => CreateController(CreateState()),
       ),
     ];
   }
