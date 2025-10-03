@@ -11,7 +11,7 @@ import 'routes.dart';
 
 mixin RouterMixin on State<MyApp> {
   final _router = GoRouter(
-    initialLocation: Paths.create,
+    initialLocation: Paths.home,
     errorBuilder: (_, state) => HomeView(),
     routes: [
       GoRoute(
