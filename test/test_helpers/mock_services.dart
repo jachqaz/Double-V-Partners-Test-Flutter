@@ -1,7 +1,16 @@
-class MockUserService extends Mock implements UserService {}
+import 'package:mockito/annotations.dart';
+import 'package:double_v_partners/app/data/localStorageService.dart';
+import 'package:double_v_partners/app/domain/useCase/notificationService.dart';
+import 'package:double_v_partners/app/domain/useCase/userService.dart';
 
-class MockLocalStorageService extends Mock implements LocalStorageService {}
+// Generate mocks with: flutter pub run build_runner build
+@GenerateMocks([
+  LocalStorageService,
+  UserService,
+  NotificationService,
+])
+import 'mock_services.mocks.dart';
 
-class MockNotificationService extends Mock implements NotificationService {}
-
-class MockGoRouter extends Mock implements GoRouter {}
+// Export the generated mocks with clean names
+export 'mock_services.mocks.dart'
+    show MockLocalStorageService, MockUserService, MockNotificationService;
