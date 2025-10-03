@@ -1,4 +1,4 @@
-// lib/app/presentation/modules/detail/views/widgets/address_form_dialog.dart
+// lib/app/presentation/modules/create/views/widgets/address_form_dialog.dart
 import 'package:double_v_partners/app/domain/models/address/address.dart';
 import 'package:flutter/material.dart';
 
@@ -121,6 +121,7 @@ class _AddressFormDialogState extends State<AddressFormDialog> {
         city: _cityController.text,
       );
       widget.onSave(address);
+      Navigator.of(context).pop();
     }
   }
 

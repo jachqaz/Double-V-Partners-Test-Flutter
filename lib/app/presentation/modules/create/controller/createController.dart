@@ -1,63 +1,105 @@
+// lib/app/presentation/modules/create/controller/createController.dart
+import 'package:double_v_partners/app/domain/models/address/address.dart';
+import 'package:double_v_partners/app/domain/models/user/user.dart';
 import 'package:flutter/cupertino.dart';
 
-import '../../../../domain/models/address/address.dart';
-import '../../../../domain/models/user/user.dart';
+import '../../../../data/localStorageService.dart';
+import '../../../../domain/useCase/userService.dart';
 import '../../../global/state_notifier.dart';
 import '../state/createState.dart';
 
 class CreateController extends StateNotifier<CreateState> {
-  CreateController(
-    super.state,
-  );
+  CreateController(super.state);
 
-  Future<void> init() async {}
+  late UserService _userService;
 
   // Controladores de texto
   final TextEditingController nameController = TextEditingController();
   final TextEditingController lastnameController = TextEditingController();
   final TextEditingController birthDateController = TextEditingController();
 
-  // Estado
-  DateTime? _birthDate;
-  final List<Address> _addresses = [];
-
-  // Getters
-  DateTime? get birthDate => _birthDate;
-
-  List<Address> get addresses => _addresses;
+  @override
+  Future<void> init() async {
+    try {
+      final storage = await LocalStorageService.getInstance();
+      _userService = UserService(storage);
+    } catch (e) {
+      state = state.copyWith(error: 'Error initializing controller: $e');
+      print('Error initializing CreateController: $e');
+    }
+  }
 
   // Validación del formulario
-  bool get isFormValid {
-    return nameController.text.isNotEmpty &&
+  void validateForm() {
+    final isValid = nameController.text.isNotEmpty &&
         lastnameController.text.isNotEmpty &&
-        _birthDate != null &&
-        _addresses.isNotEmpty;
+        state.birthDate != null &&
+        state.addresses.isNotEmpty;
+
+    state = state.copyWith(isFormValid: isValid);
+    notifyListeners();
   }
 
   // Manejo de fecha de nacimiento
   void setBirthDate(DateTime date) {
-    _birthDate = date;
+    state = state.copyWith(birthDate: date);
     birthDateController.text = _formatDate(date);
+    validateForm();
     notifyListeners();
   }
 
-  // Manejo de direcciones
+  // 3. Agregar direcciones
   void addAddress(Address address) {
-    _addresses.add(address);
+    final newAddresses = List<Address>.from(state.addresses)..add(address);
+    state = state.copyWith(addresses: newAddresses);
+    validateForm();
     notifyListeners();
   }
 
+  // Editar dirección
   void updateAddress(int index, Address address) {
-    if (index >= 0 && index < _addresses.length) {
-      _addresses[index] = address;
+    final newAddresses = List<Address>.from(state.addresses);
+    if (index >= 0 && index < newAddresses.length) {
+      newAddresses[index] = address;
+      state = state.copyWith(addresses: newAddresses);
       notifyListeners();
     }
   }
 
+  // Eliminar dirección
   void removeAddress(int index) {
-    if (index >= 0 && index < _addresses.length) {
-      _addresses.removeAt(index);
+    final newAddresses = List<Address>.from(state.addresses);
+    if (index >= 0 && index < newAddresses.length) {
+      newAddresses.removeAt(index);
+      state = state.copyWith(addresses: newAddresses);
+      validateForm();
       notifyListeners();
+    }
+  }
+
+  // 4. Crear usuario
+  Future<User?> createUser() async {
+    try {
+      if (!state.isFormValid) return null;
+
+      state = state.copyWith(isLoading: true);
+
+      final user = User(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        name: nameController.text.trim(),
+        lastname: lastnameController.text.trim(),
+        birthDate: state.birthDate,
+        addresses: List<Address>.from(state.addresses),
+      );
+
+      final createdUser = await _userService.createUser(user);
+
+      state = state.copyWith(isLoading: false);
+      return createdUser;
+    } catch (e) {
+      state =
+          state.copyWith(isLoading: false, error: 'Error creating user: $e');
+      return null;
     }
   }
 
@@ -66,42 +108,21 @@ class CreateController extends StateNotifier<CreateState> {
     nameController.clear();
     lastnameController.clear();
     birthDateController.clear();
-    _birthDate = null;
-    _addresses.clear();
-    notifyListeners();
-  }
-
-  // Crear usuario
-  User createUser() {
-    return User(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      name: nameController.text.trim(),
-      lastname: lastnameController.text.trim(),
-      birthDate: _birthDate,
-      addresses: List<Address>.from(_addresses),
+    state = state.copyWith(
+      addresses: [],
+      birthDate: null,
+      isFormValid: false,
+      error: null,
     );
+    notifyListeners();
   }
 
   // Validar si una dirección ya existe
   bool addressExists(Address newAddress) {
-    return _addresses.any((address) =>
+    return state.addresses.any((address) =>
         address.country == newAddress.country &&
         address.state == newAddress.state &&
         address.city == newAddress.city);
-  }
-
-  // Obtener estadísticas
-  Map<String, dynamic> getStats() {
-    final uniqueCountries =
-        _addresses.map((a) => a.country).where((c) => c != null).toSet();
-    final uniqueCities =
-        _addresses.map((a) => a.city).where((c) => c != null).toSet();
-
-    return {
-      'totalAddresses': _addresses.length,
-      'uniqueCountries': uniqueCountries.length,
-      'uniqueCities': uniqueCities.length,
-    };
   }
 
   // Helper para formatear fecha
@@ -109,7 +130,6 @@ class CreateController extends StateNotifier<CreateState> {
     return '${date.day}/${date.month}/${date.year}';
   }
 
-  // Dispose de recursos
   @override
   void dispose() {
     nameController.dispose();

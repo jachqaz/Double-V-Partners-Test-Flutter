@@ -1,10 +1,11 @@
+// lib/app/presentation/modules/create/views/createView.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 
 import '../../../global/platformUtils.dart';
-import '../../cubits.dart';
 import '../controller/createController.dart';
+import '../cubit/createCubit.dart';
 import '../state/createState.dart';
 import 'createViewDesk.dart';
 import 'createViewMobile.dart';
@@ -25,27 +26,20 @@ class _CreateViewState extends State<CreateView> {
         CreateState(),
       )..init(),
       child: Scaffold(
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 1,
-          actions: [],
-        ),
-        body: BlocBuilder<HomeCubit, Object>(
+        backgroundColor: Colors.grey[50],
+        body: BlocBuilder<CreateCubit, Object>(
           builder: (context, state) => SafeArea(
             child: LayoutBuilder(
-              builder: (context, constraints) => RefreshIndicator(
-                onRefresh: context.read<CreateController>().init,
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: SizedBox(
-                    height: constraints.maxHeight,
-                    child: Stack(
-                      children: [
-                        if (PlatformUtils.isWeb) CreateViewWeb(),
-                        if (PlatformUtils.isMobile) CreateViewMobile(),
-                        if (PlatformUtils.isDesktop) CreateViewDesk()
-                      ],
-                    ),
+              builder: (context, constraints) => SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: SizedBox(
+                  height: constraints.maxHeight,
+                  child: Stack(
+                    children: [
+                      if (PlatformUtils.isWeb) const CreateViewWeb(),
+                      if (PlatformUtils.isMobile) const CreateViewMobile(),
+                      if (PlatformUtils.isDesktop) const CreateViewDesk(),
+                    ],
                   ),
                 ),
               ),

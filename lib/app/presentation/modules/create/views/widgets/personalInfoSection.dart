@@ -1,4 +1,4 @@
-import 'package:double_v_partners/app/domain/models/address/address.dart';
+// lib/app/presentation/modules/create/views/widgets/personal_info_section.dart
 import 'package:flutter/material.dart';
 
 class PersonalInfoSection extends StatelessWidget {
@@ -6,6 +6,7 @@ class PersonalInfoSection extends StatelessWidget {
   final TextEditingController lastnameController;
   final TextEditingController birthDateController;
   final Function() onSelectDate;
+  final Function() onValidateForm;
 
   const PersonalInfoSection({
     super.key,
@@ -13,6 +14,7 @@ class PersonalInfoSection extends StatelessWidget {
     required this.lastnameController,
     required this.birthDateController,
     required this.onSelectDate,
+    required this.onValidateForm,
   });
 
   @override
@@ -30,29 +32,31 @@ class PersonalInfoSection extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSectionHeader(Icons.person, 'Información Personal'),
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
               _buildTextField(
                 controller: nameController,
                 label: 'Nombre',
                 icon: Icons.person_outline,
                 validator: (value) =>
                     value?.isEmpty ?? true ? 'Ingresa el nombre' : null,
+                onChanged: onValidateForm,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               _buildTextField(
                 controller: lastnameController,
                 label: 'Apellido',
                 icon: Icons.person_outline,
                 validator: (value) =>
                     value?.isEmpty ?? true ? 'Ingresa el apellido' : null,
+                onChanged: onValidateForm,
               ),
-              SizedBox(height: 16),
-              _buildDateField(birthDateController, onSelectDate),
+              const SizedBox(height: 16),
+              _buildDateField(),
             ],
           ),
         ),
@@ -64,7 +68,7 @@ class PersonalInfoSection extends StatelessWidget {
     return Row(
       children: [
         Icon(icon, color: Colors.blue[700], size: 24),
-        SizedBox(width: 8),
+        const SizedBox(width: 8),
         Text(
           title,
           style: TextStyle(
@@ -82,6 +86,7 @@ class PersonalInfoSection extends StatelessWidget {
     required String label,
     required IconData icon,
     required String? Function(String?)? validator,
+    required Function() onChanged,
   }) {
     return TextFormField(
       controller: controller,
@@ -93,13 +98,13 @@ class PersonalInfoSection extends StatelessWidget {
         fillColor: Colors.white,
       ),
       validator: validator,
+      onChanged: (value) => onChanged(),
     );
   }
 
-  Widget _buildDateField(
-      TextEditingController controller, Function() onSelectDate) {
+  Widget _buildDateField() {
     return TextFormField(
-      controller: controller,
+      controller: birthDateController,
       readOnly: true,
       decoration: InputDecoration(
         labelText: 'Fecha de Nacimiento',
@@ -114,166 +119,7 @@ class PersonalInfoSection extends StatelessWidget {
       ),
       validator: (value) =>
           value?.isEmpty ?? true ? 'Selecciona la fecha' : null,
-    );
-  }
-}
-
-class AddressesSection extends StatelessWidget {
-  final List<Address> addresses;
-  final Function() onAddAddress;
-  final Function(Address, int) onEditAddress;
-  final Function(int) onDeleteAddress;
-
-  const AddressesSection({
-    super.key,
-    required this.addresses,
-    required this.onAddAddress,
-    required this.onEditAddress,
-    required this.onDeleteAddress,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Colors.green[50]!, Colors.white],
-          ),
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildSectionHeader(),
-              SizedBox(height: 20),
-              if (addresses.isEmpty) _buildEmptyAddresses(),
-              if (addresses.isNotEmpty) _buildAddressesList(),
-              SizedBox(height: 20),
-              _buildAddAddressButton(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSectionHeader() {
-    return Row(
-      children: [
-        Icon(Icons.location_on, color: Colors.green[700], size: 24),
-        SizedBox(width: 8),
-        Text(
-          'Direcciones',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.green[800],
-          ),
-        ),
-        Spacer(),
-        Text(
-          '${addresses.length}',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: Colors.green[700],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildEmptyAddresses() {
-    return Container(
-      padding: EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[300]!),
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.location_off, size: 48, color: Colors.grey[400]),
-          SizedBox(height: 12),
-          Text(
-            'No hay direcciones agregadas',
-            style:
-                TextStyle(color: Colors.grey[600], fontWeight: FontWeight.w500),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAddressesList() {
-    return Center();
-    // return Column(
-    //   children: addresses.asMap().entries.map((entry) {
-    //     final index = entry.key;
-    //     final address = entry.value;
-    //     return Padding(
-    //       padding: EdgeInsets.only(bottom: 12),
-    //       child: CreateAddressCard(
-    //         address: address,
-    //         index: index,
-    //         onEdit: () => onEditAddress(address, index),
-    //         onDelete: () => onDeleteAddress(index),
-    //       ),
-    //     );
-    //   }).toList(),
-    // );
-  }
-
-  Widget _buildAddAddressButton() {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: onAddAddress,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.green[600],
-          padding: EdgeInsets.symmetric(vertical: 16),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        icon: Icon(Icons.add_location_alt, color: Colors.white),
-        label: Text('Agregar Dirección', style: TextStyle(color: Colors.white)),
-      ),
-    );
-  }
-}
-
-class CreateButton extends StatelessWidget {
-  final bool isFormValid;
-  final Function() onCreate;
-
-  const CreateButton({
-    super.key,
-    required this.isFormValid,
-    required this.onCreate,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        onPressed: isFormValid ? onCreate : null,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isFormValid ? Colors.blue[600] : Colors.grey[400],
-          padding: EdgeInsets.symmetric(vertical: 18),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        child: Text('Crear Usuario',
-            style: TextStyle(fontSize: 18, color: Colors.white)),
-      ),
+      onTap: onSelectDate,
     );
   }
 }

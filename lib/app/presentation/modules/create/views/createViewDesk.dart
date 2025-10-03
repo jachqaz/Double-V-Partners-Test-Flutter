@@ -1,10 +1,16 @@
+// lib/app/presentation/modules/create/views/createViewDesk.dart
+import 'package:double_v_partners/app/presentation/modules/create/views/widgets/AddressesSection.dart';
+import 'package:double_v_partners/app/presentation/modules/create/views/widgets/createButtonWidget.dart';
+import 'package:double_v_partners/app/presentation/modules/create/views/widgets/createHeaderWidget.dart';
 import 'package:double_v_partners/app/presentation/modules/create/views/widgets/personalInfoSection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import '../../../../config/router/routes.dart';
 import '../../../../domain/models/address/address.dart';
+import '../../../global/widgets/dialogs/addressFormDialog.dart';
 import '../controller/createController.dart';
-import 'actions/createUserActions.dart';
 
 class CreateViewDesk extends StatefulWidget {
   const CreateViewDesk({super.key});
@@ -18,122 +24,158 @@ class _CreateViewDeskState extends State<CreateViewDesk> {
 
   @override
   Widget build(BuildContext context) {
-    CreateController createController = context.read<CreateController>();
+    final controller = context.watch<CreateController>();
+
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 60, vertical: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 20),
       child: Form(
         key: _formKey,
         child: Column(
           children: [
-            _buildHeader(),
-            SizedBox(height: 20),
+            const CreateHeaderWidget(),
+            const SizedBox(height: 20),
             Expanded(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: _buildPersonalInfo(createController)),
-                  SizedBox(width: 20),
-                  Expanded(child: _buildAddresses(context, createController)),
+                  Expanded(
+                    child: PersonalInfoSection(
+                      nameController: controller.nameController,
+                      lastnameController: controller.lastnameController,
+                      birthDateController: controller.birthDateController,
+                      onSelectDate: () => _selectDate(context, controller),
+                      onValidateForm: controller.validateForm,
+                    ),
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: AddressesSection(
+                      addresses: controller.state.addresses,
+                      onAddAddress: () =>
+                          _showAddAddressDialog(context, controller),
+                      onEditAddress: (address, index) => _showEditAddressDialog(
+                          context, controller, address, index),
+                      onDeleteAddress: (index) =>
+                          _showDeleteAddressDialog(context, controller, index),
+                    ),
+                  ),
                 ],
               ),
             ),
-            SizedBox(height: 20),
-            _buildCreateButton(createController),
+            const SizedBox(height: 20),
+            CreateButtonWidget(
+              isFormValid: controller.state.isFormValid,
+              isLoading: controller.state.isLoading,
+              onCreate: () => _createUser(context, controller),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
-    return Card(
-      elevation: 4,
-      child: Container(
-        padding: EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(colors: [Colors.blue[50]!, Colors.white]),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.person_add, size: 32, color: Colors.blue[700]),
-            SizedBox(width: 16),
-            Text('Crear Nuevo Usuario',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPersonalInfo(CreateController createController) {
-    return PersonalInfoSection(
-      nameController: createController.nameController,
-      lastnameController: createController.lastnameController,
-      birthDateController: createController.birthDateController,
-      onSelectDate: () => _selectDate(context, createController),
-    );
-  }
-
-  Widget _buildAddresses(
-      BuildContext context, CreateController createController) {
-    return AddressesSection(
-      addresses: createController.addresses,
-      onAddAddress: () => _addAddress(context, createController),
-      onEditAddress: (address, index) =>
-          _editAddress(context, createController, address, index),
-      onDeleteAddress: (index) =>
-          _deleteAddress(context, createController, index),
-    );
-  }
-
-  Widget _buildCreateButton(CreateController createController) {
-    return SizedBox(
-      width: 300,
-      child: CreateButton(
-        isFormValid: createController.isFormValid,
-        onCreate: () => _createUser(createController),
-      ),
-    );
-  }
-
-  void _selectDate(BuildContext context, CreateController createController) {
-    // CreateUserActions.selectDate(context: context, onDateSelected: da);
-  }
-
-  void _addAddress(BuildContext context, CreateController createController) {
-    CreateUserActions.showAddressForm(
-        context: context, onSave: createController.addAddress);
-  }
-
-  void _editAddress(BuildContext context, CreateController createController,
-      Address address, int index) {
-    CreateUserActions.showAddressForm(
+  void _selectDate(BuildContext context, CreateController controller) async {
+    final DateTime? picked = await showDatePicker(
       context: context,
-      initialAddress: address,
-      onSave: (updatedAddress) =>
-          createController.updateAddress(index, updatedAddress),
+      initialDate: controller.state.birthDate ?? DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
     );
-  }
 
-  void _deleteAddress(
-      BuildContext context, CreateController createController, int index) {
-    CreateUserActions.confirmDeleteAddress(
-      context: context,
-      onConfirm: () => createController.removeAddress(index),
-    );
-  }
-
-  void _createUser(CreateController createController) {
-    if (_formKey.currentState!.validate() && createController.isFormValid) {
-      final user = createController.createUser();
-      // widget.onUserCreated?.call(user);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text('Usuario creado exitosamente'),
-            backgroundColor: Colors.green[600]),
-      );
-      Navigator.of(context).pop(user);
+    if (picked != null) {
+      controller.setBirthDate(picked);
     }
+  }
+
+  void _showAddAddressDialog(
+      BuildContext context, CreateController controller) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AddressFormDialog(
+        onSave: (address) {
+          if (!controller.addressExists(address)) {
+            controller.addAddress(address);
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Esta dirección ya existe'),
+                backgroundColor: Colors.orange,
+              ),
+            );
+          }
+        },
+      ),
+    );
+  }
+
+  void _showEditAddressDialog(BuildContext context, CreateController controller,
+      Address address, int index) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AddressFormDialog(
+        initialAddress: address,
+        onSave: (updatedAddress) {
+          controller.updateAddress(index, updatedAddress);
+        },
+      ),
+    );
+  }
+
+  void _showDeleteAddressDialog(
+      BuildContext context, CreateController controller, int index) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Eliminar Dirección'),
+        content:
+            const Text('¿Estás seguro de que quieres eliminar esta dirección?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              controller.removeAddress(index);
+              Navigator.of(context).pop();
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _createUser(
+      BuildContext context, CreateController controller) async {
+    if (_formKey.currentState!.validate() && controller.state.isFormValid) {
+      final user = await controller.createUser();
+      if (user != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Usuario ${user.name} creado exitosamente'),
+            backgroundColor: Colors.green[600],
+            duration: const Duration(seconds: 2),
+          ),
+        );
+
+        // ✅ Navegar al home
+        _navigateToHome(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Error al crear el usuario'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  void _navigateToHome(BuildContext context) {
+    GoRouter.of(context).goNamed(Routes.home);
   }
 }
