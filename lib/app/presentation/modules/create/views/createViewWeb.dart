@@ -162,8 +162,11 @@ class _CreateViewWebState extends State<CreateViewWeb> {
           ),
         );
 
-        // ✅ Navegar al home y refrescar
-        _navigateToHome(context);
+        // ✅ ESPERAR UN POCO PARA QUE LA NOTIFICACIÓN SE PROCESE
+        await Future.delayed(const Duration(milliseconds: 300));
+
+        // ✅ NAVEGAR AL HOME (se recargará automáticamente)
+        GoRouter.of(context).goNamed(Routes.home);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

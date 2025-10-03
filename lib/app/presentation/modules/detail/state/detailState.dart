@@ -12,7 +12,7 @@ abstract class DetailState with _$DetailState {
     @Default(null) String? error,
     @Default(0) int currentTabIndex,
     @Default(false) bool isEditing,
-    @Default('') String userId, // ✅ AGREGADO: Para recibir el ID
+    @Default('') String userId, // ✅ MOVIDO: userId ahora está en el estado
   }) = _DetailState;
 
   factory DetailState.initial() => const DetailState();

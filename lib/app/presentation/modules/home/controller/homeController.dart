@@ -1,7 +1,9 @@
 // lib/app/presentation/modules/home/controller/homeController.dart
 import 'package:double_v_partners/app/domain/models/user/user.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../../data/localStorageService.dart';
+import '../../../../domain/useCase/notificationService.dart';
 import '../../../../domain/useCase/userService.dart';
 import '../../../global/state_notifier.dart';
 import '../state/homeState.dart';
@@ -10,11 +12,11 @@ class HomeController extends StateNotifier<HomeState> {
   HomeController(super.state);
 
   late UserService _userService;
-  List<User> _allUsers = []; // Guardar todos los usuarios sin filtrar
-  List<User> _filteredUsers = []; // Usuarios filtrados
+  List<User> _allUsers = [];
+  List<User> _filteredUsers = [];
+  final NotificationService _notificationService = NotificationService();
 
   List<User> get users => _filteredUsers;
-
   List<User> get allUsers => _allUsers;
 
   @override
@@ -29,6 +31,9 @@ class HomeController extends StateNotifier<HomeState> {
       // Inicializar con datos de ejemplo si está vacío
       await _userService.initializeWithSampleData();
 
+      // ✅ ESCUCHAR NOTIFICACIONES
+      _notificationService.addListener(_onDataChanged);
+
       // Cargar usuarios
       await _loadUsers();
 
@@ -39,12 +44,24 @@ class HomeController extends StateNotifier<HomeState> {
     }
   }
 
+  // ✅ NUEVO: Método para manejar cambios de datos
+  void _onDataChanged() {
+    if (kDebugMode) {
+      print('🔄 HomeController: Data changed, reloading users...');
+    }
+    _loadUsers();
+  }
+
   Future<void> _loadUsers() async {
     try {
       _allUsers = await _userService.getAllUsers();
-      _filteredUsers = List<User>.from(_allUsers); // Inicialmente mostrar todos
+      _filteredUsers = List<User>.from(_allUsers);
       state = state.copyWith(users: _filteredUsers);
       notifyListeners();
+
+      if (kDebugMode) {
+        print('📊 HomeController: Loaded ${_allUsers.length} users');
+      }
     } catch (e) {
       state = state.copyWith(error: 'Error loading users: $e');
       print('Error loading users: $e');
@@ -113,7 +130,8 @@ class HomeController extends StateNotifier<HomeState> {
     try {
       final success = await _userService.deleteUser(userId);
       if (success) {
-        await _loadUsers(); // Recargar lista
+        // ✅ NOTIFICAR QUE SE ELIMINÓ UN USUARIO
+        _notificationService.notifyUserDeleted();
         return true;
       }
       return false;
@@ -231,6 +249,13 @@ class HomeController extends StateNotifier<HomeState> {
       return user.addresses?.any((address) => address.country == country) ??
           false;
     }).toList();
+  }
+
+  // ✅ IMPORTANTE: Remover listener al dispose
+  @override
+  void dispose() {
+    _notificationService.removeListener(_onDataChanged);
+    super.dispose();
   }
 
   // Método para debug

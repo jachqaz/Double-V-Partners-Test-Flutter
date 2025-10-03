@@ -25,6 +25,16 @@ class DetailViewMobile extends StatefulWidget {
 
 class _DetailViewMobileState extends State<DetailViewMobile> {
   @override
+  void initState() {
+    super.initState();
+    // ✅ ACTUALIZAR userId EN EL CONTROLLER CUANDO LLEGA UNO NUEVO
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final controller = Provider.of<DetailController>(context, listen: false);
+      controller.updateUserId(widget.userId);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final controller = context.watch<DetailController>();
     final user = controller.state.user;
@@ -193,18 +203,25 @@ class _DetailViewMobileState extends State<DetailViewMobile> {
     );
   }
 
+  // MODIFICAR el método _showDeleteUserDialog en DetailViewWeb, DetailViewMobile y CreateViewDesk
   void _showDeleteUserDialog(
       BuildContext context, DetailController controller) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Eliminar Usuario'),
+        title: const Row(
+          children: [
+            Icon(Icons.warning, color: Colors.orange),
+            SizedBox(width: 12),
+            Text('Eliminar Usuario'),
+          ],
+        ),
         content: const Text(
             '¿Estás seguro de que quieres eliminar este usuario? Esta acción no se puede deshacer.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancelar'),
+            child: const Text('Cancelar', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -217,7 +234,18 @@ class _DetailViewMobileState extends State<DetailViewMobile> {
                     backgroundColor: Colors.green,
                   ),
                 );
+
+                // ✅ ESPERAR UN POCO PARA QUE LA NOTIFICACIÓN SE PROCESE
+                await Future.delayed(const Duration(milliseconds: 300));
+
                 GoRouter.of(context).goNamed(Routes.home);
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Error al eliminar el usuario'),
+                    backgroundColor: Colors.red,
+                  ),
+                );
               }
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),

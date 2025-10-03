@@ -2,8 +2,10 @@
 import 'package:double_v_partners/app/domain/models/address/address.dart';
 import 'package:double_v_partners/app/domain/models/user/user.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../../data/localStorageService.dart';
+import '../../../../domain/useCase/notificationService.dart';
 import '../../../../domain/useCase/userService.dart';
 import '../../../global/state_notifier.dart';
 import '../state/createState.dart';
@@ -12,6 +14,7 @@ class CreateController extends StateNotifier<CreateState> {
   CreateController(super.state);
 
   late UserService _userService;
+  final NotificationService _notificationService = NotificationService();
 
   // Controladores de texto
   final TextEditingController nameController = TextEditingController();
@@ -48,7 +51,7 @@ class CreateController extends StateNotifier<CreateState> {
     notifyListeners();
   }
 
-  // 3. Agregar direcciones
+  // Agregar direcciones
   void addAddress(Address address) {
     final newAddresses = List<Address>.from(state.addresses)..add(address);
     state = state.copyWith(addresses: newAddresses);
@@ -77,7 +80,7 @@ class CreateController extends StateNotifier<CreateState> {
     }
   }
 
-  // 4. Crear usuario
+  // Crear usuario
   Future<User?> createUser() async {
     try {
       if (!state.isFormValid) return null;
@@ -95,6 +98,15 @@ class CreateController extends StateNotifier<CreateState> {
       final createdUser = await _userService.createUser(user);
 
       state = state.copyWith(isLoading: false);
+
+      // ✅ NOTIFICAR QUE SE CREÓ UN USUARIO
+      if (createdUser != null) {
+        _notificationService.notifyUserCreated();
+        if (kDebugMode) {
+          print('✅ CreateController: User created and notification sent');
+        }
+      }
+
       return createdUser;
     } catch (e) {
       state =

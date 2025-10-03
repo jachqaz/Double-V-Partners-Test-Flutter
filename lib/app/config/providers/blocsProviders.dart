@@ -1,3 +1,4 @@
+// lib/app/config/providers/blocsProviders.dart
 import 'package:double_v_partners/app/presentation/modules/create/controller/createController.dart';
 import 'package:double_v_partners/app/presentation/modules/create/cubit/createCubit.dart';
 import 'package:double_v_partners/app/presentation/modules/create/state/createState.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
+import '../../domain/useCase/notificationService.dart';
 import '../../presentation/modules/detail/cubit/detailCubit.dart';
 import '../../presentation/modules/detail/state/detailState.dart';
 import '../../presentation/modules/home/cubit/homeCubit.dart';
@@ -46,14 +48,25 @@ class BlocsProviders extends StatelessWidget {
 
   List<SingleChildWidget> get buildChangeNotifierProvider {
     return [
-      ChangeNotifierProvider(
+      // ✅ SERVICIO DE NOTIFICACIONES (Singleton)
+      ChangeNotifierProvider<NotificationService>(
+        create: (context) => NotificationService(),
+        lazy: false,
+      ),
+
+      // ✅ HOME CONTROLLER
+      ChangeNotifierProvider<HomeController>(
         create: (context) => HomeController(HomeState()),
       ),
-      ChangeNotifierProvider(
-        create: (context) => DetailController(DetailState(), userId: ''),
-      ),
-      ChangeNotifierProvider(
+
+      // ✅ CREATE CONTROLLER
+      ChangeNotifierProvider<CreateController>(
         create: (context) => CreateController(CreateState()),
+      ),
+
+      // ✅ DETAIL CONTROLLER - Ahora puede crearse aquí porque el constructor es simple
+      ChangeNotifierProvider<DetailController>(
+        create: (context) => DetailController(DetailState()),
       ),
     ];
   }

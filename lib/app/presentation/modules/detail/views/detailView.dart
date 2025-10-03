@@ -23,11 +23,10 @@ class DetailView extends StatefulWidget {
 class _DetailViewState extends State<DetailView> {
   @override
   Widget build(BuildContext context) {
-    // ✅ CORREGIDO: Pasar el userId al controller
+    // ✅ CORREGIDO: Crear el estado con el userId y pasarlo al controller
     return ChangeNotifierProvider(
       create: (context) => DetailController(
-        DetailState(),
-        userId: widget.idUser, // ✅ Pasar el ID recibido
+        DetailState(userId: widget.idUser), // ✅ userId en el estado
       )..init(),
       child: Scaffold(
         backgroundColor: Colors.grey[50],

@@ -26,6 +26,16 @@ class DetailViewDesk extends StatefulWidget {
 
 class _DetailViewDeskState extends State<DetailViewDesk> {
   @override
+  void initState() {
+    super.initState();
+    // ✅ ACTUALIZAR userId EN EL CONTROLLER CUANDO LLEGA UNO NUEVO
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final controller = Provider.of<DetailController>(context, listen: false);
+      controller.updateUserId(widget.userId);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final controller = context.watch<DetailController>();
     final user = controller.state.user;
@@ -123,6 +133,7 @@ class _DetailViewDeskState extends State<DetailViewDesk> {
     );
   }
 
+  // MODIFICAR el método _showDeleteUserDialog en DetailViewWeb, DetailViewMobile y CreateViewDesk
   void _showDeleteUserDialog(
       BuildContext context, DetailController controller) {
     showDialog(
@@ -153,6 +164,10 @@ class _DetailViewDeskState extends State<DetailViewDesk> {
                     backgroundColor: Colors.green,
                   ),
                 );
+
+                // ✅ ESPERAR UN POCO PARA QUE LA NOTIFICACIÓN SE PROCESE
+                await Future.delayed(const Duration(milliseconds: 300));
+
                 GoRouter.of(context).goNamed(Routes.home);
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(

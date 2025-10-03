@@ -1,18 +1,20 @@
 // lib/app/presentation/modules/detail/controller/detailController.dart
 import 'package:double_v_partners/app/domain/models/address/address.dart';
 import 'package:double_v_partners/app/domain/models/user/user.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../../data/localStorageService.dart';
+import '../../../../domain/useCase/notificationService.dart';
 import '../../../../domain/useCase/userService.dart';
 import '../../../global/state_notifier.dart';
 import '../state/detailState.dart';
 
 class DetailController extends StateNotifier<DetailState> {
-  // ✅ CORREGIDO: Recibir el userId en el constructor
-  DetailController(DetailState state, {required String userId})
-      : super(state.copyWith(userId: userId));
+  // ✅ CORREGIDO: Constructor simple que solo recibe el estado
+  DetailController(super.state);
 
   late UserService _userService;
+  final NotificationService _notificationService = NotificationService();
 
   @override
   Future<void> init() async {
@@ -33,7 +35,7 @@ class DetailController extends StateNotifier<DetailState> {
 
   Future<void> _loadUser() async {
     try {
-      // ✅ USAR EL userId RECIBIDO
+      // ✅ USAR EL userId DEL ESTADO
       final user = await _userService.getUserById(state.userId);
       if (user != null) {
         state = state.copyWith(user: user);
@@ -56,6 +58,13 @@ class DetailController extends StateNotifier<DetailState> {
       if (result != null) {
         state =
             state.copyWith(user: result, isLoading: false, isEditing: false);
+
+        // ✅ NOTIFICAR QUE SE ACTUALIZÓ UN USUARIO
+        _notificationService.notifyUserUpdated();
+        if (kDebugMode) {
+          print('✅ DetailController: User updated and notification sent');
+        }
+
         notifyListeners();
         return true;
       }
@@ -78,6 +87,14 @@ class DetailController extends StateNotifier<DetailState> {
       final success = await _userService.deleteUser(state.user!.id!);
       state = state.copyWith(isLoading: false);
 
+      // ✅ NOTIFICAR QUE SE ELIMINÓ UN USUARIO
+      if (success) {
+        _notificationService.notifyUserDeleted();
+        if (kDebugMode) {
+          print('✅ DetailController: User deleted and notification sent');
+        }
+      }
+
       return success;
     } catch (e) {
       state =
@@ -95,6 +112,13 @@ class DetailController extends StateNotifier<DetailState> {
           await _userService.addAddressToUser(state.user!.id!, address);
       if (updatedUser != null) {
         state = state.copyWith(user: updatedUser);
+
+        // ✅ NOTIFICAR CAMBIO
+        _notificationService.notifyUserUpdated();
+        if (kDebugMode) {
+          print('✅ DetailController: Address added and notification sent');
+        }
+
         notifyListeners();
         return true;
       }
@@ -114,7 +138,7 @@ class DetailController extends StateNotifier<DetailState> {
       if (addressIndex >= 0 && addressIndex < addresses.length) {
         addresses[addressIndex] = updatedAddress;
         final updatedUser = state.user!.copyWith(addresses: addresses);
-        return await updateUser(updatedUser);
+        return await updateUser(updatedUser); // Ya notifica en updateUser
       }
       return false;
     } catch (e) {
@@ -132,7 +156,7 @@ class DetailController extends StateNotifier<DetailState> {
       if (addressIndex >= 0 && addressIndex < addresses.length) {
         addresses.removeAt(addressIndex);
         final updatedUser = state.user!.copyWith(addresses: addresses);
-        return await updateUser(updatedUser);
+        return await updateUser(updatedUser); // Ya notifica en updateUser
       }
       return false;
     } catch (e) {
@@ -155,5 +179,13 @@ class DetailController extends StateNotifier<DetailState> {
   // Refresh user data
   Future<void> refreshUser() async {
     await _loadUser();
+  }
+
+  // ✅ NUEVO: Actualizar userId si es necesario
+  void updateUserId(String newUserId) {
+    if (state.userId != newUserId) {
+      state = state.copyWith(userId: newUserId);
+      _loadUser(); // Recargar datos con el nuevo ID
+    }
   }
 }

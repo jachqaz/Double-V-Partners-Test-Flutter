@@ -26,6 +26,16 @@ class DetailViewWeb extends StatefulWidget {
 
 class _DetailViewWebState extends State<DetailViewWeb> {
   @override
+  void initState() {
+    super.initState();
+    // ✅ ACTUALIZAR userId EN EL CONTROLLER CUANDO LLEGA UNO NUEVO
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final controller = Provider.of<DetailController>(context, listen: false);
+      controller.updateUserId(widget.userId);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final controller = context.watch<DetailController>();
     final user = controller.state.user;
@@ -157,6 +167,8 @@ class _DetailViewWebState extends State<DetailViewWeb> {
                     backgroundColor: Colors.green,
                   ),
                 );
+                // ✅ ESPERAR PARA PROCESAR NOTIFICACIÓN
+                await Future.delayed(const Duration(milliseconds: 300));
                 GoRouter.of(context).goNamed(Routes.home);
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
